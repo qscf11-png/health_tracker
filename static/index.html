@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthFlow | 體重及健康管理工具</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Auth Section -->
+    <section id="auth-section" class="active">
+        <div class="glass-card auth-card">
+            <h1 class="logo">Health<span>Flow</span></h1>
+            <div class="auth-tabs">
+                <button id="tab-login" class="active">登入</button>
+                <button id="tab-register">註冊</button>
+            </div>
+
+            <form id="login-form" class="auth-form active">
+                <div class="input-group">
+                    <label for="login-username">使用者名稱</label>
+                    <input type="text" id="login-username" required placeholder="您的名稱">
+                </div>
+                <div class="input-group">
+                    <label for="login-password">密碼</label>
+                    <input type="password" id="login-password" required placeholder="您的密碼">
+                </div>
+                <button type="submit" class="btn-primary">登入</button>
+            </form>
+
+            <form id="register-form" class="auth-form">
+                <div class="form-scroll">
+                    <div class="input-group">
+                        <label for="reg-username">使用者名稱</label>
+                        <input type="text" id="reg-username" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="reg-email">電子郵件</label>
+                        <input type="email" id="reg-email" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="reg-password">密碼</label>
+                        <input type="password" id="reg-password" required>
+                    </div>
+                    <div class="grid-2">
+                        <div class="input-group">
+                            <label for="reg-gender">性別</label>
+                            <select id="reg-gender" required>
+                                <option value="male">男性</option>
+                                <option value="female">女性</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="reg-height">身高 (cm)</label>
+                            <input type="number" id="reg-height" step="0.1" required>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="reg-target">目標體重 (kg)</label>
+                        <input type="number" id="reg-target" step="0.1" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="reg-activity">活動程度</label>
+                        <select id="reg-activity" required>
+                            <option value="sedentary">久坐 (鮮少運動)</option>
+                            <option value="light">輕度運動 (每週 1-3 天)</option>
+                            <option value="moderate">中度運動 (每週 3-5 天)</option>
+                            <option value="active">高度運動 (每週 6-7 天)</option>
+                            <option value="very_active">極高度運動 (體力工作/重訓)</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="reg-goal">健康目標</label>
+                        <select id="reg-goal" required>
+                            <option value="lose">減重計畫</option>
+                            <option value="maintain">維持體態</option>
+                            <option value="gain">增肌增重</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">建立帳號</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Main Dashboard -->
+    <section id="dashboard-section">
+        <nav class="navbar glass">
+            <h2 class="logo-small">Health<span>Flow</span></h2>
+            <div class="nav-user">
+                <span id="display-username">使用者</span>
+                <button id="logout-btn" class="btn-secondary">登出</button>
+            </div>
+        </nav>
+
+        <main class="dashboard-content">
+            <div class="stats-row">
+                <div class="glass-card stat-card">
+                    <h3>基礎代謝率 (BMR)</h3>
+                    <p class="stat-value"><span id="bmr-value">0</span> <small>kcal</small></p>
+                </div>
+                <div class="glass-card stat-card highlight">
+                    <h3>建議每日熱量</h3>
+                    <p class="stat-value"><span id="target-cal-value">0</span> <small>kcal</small></p>
+                </div>
+                <div class="glass-card stat-card">
+                    <h3>每日總消耗 (TDEE)</h3>
+                    <p class="stat-value"><span id="tdee-value">0</span> <small>kcal</small></p>
+                </div>
+            </div>
+
+            <div class="diet-summary-row stats-row">
+                <div class="glass-card stat-card diet-card">
+                    <h3>今日已攝取</h3>
+                    <p class="stat-value"><span id="consumed-cal">0</span> <small>kcal</small></p>
+                    <div class="progress-bar">
+                        <div id="cal-progress" class="progress" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="glass-card stat-card diet-card">
+                    <h3>剩餘熱量</h3>
+                    <p class="stat-value"><span id="remaining-cal">0</span> <small>kcal</small></p>
+                </div>
+                <div class="glass-card stat-card water-card">
+                    <h3>今日飲水量</h3>
+                    <div class="water-widget">
+                        <p class="stat-value"><span id="water-amount">0</span> <small>ml</small></p>
+                        <button id="add-water-btn" class="btn-icon">💧 +250ml</button>
+                    </div>
+                    <div class="water-glass-bg">
+                        <div id="water-level" class="water-level" style="height: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-grid">
+                <div class="glass-card chart-container">
+                    <div class="card-header">
+                        <h3>體重趨勢分析</h3>
+                    </div>
+                    <canvas id="weightChart"></canvas>
+                </div>
+
+                <div class="glass-card action-card">
+                    <div class="action-tabs">
+                        <button class="action-tab active" data-target="weight-form-box">體重</button>
+                        <button class="action-tab" data-target="diet-form-box">飲食</button>
+                    </div>
+
+                    <div id="weight-form-box" class="action-box active">
+                        <h3>記錄今日體重</h3>
+                        <form id="weight-form">
+                            <div class="input-group">
+                                <label for="weight-input">目前體重 (kg)</label>
+                                <input type="number" id="weight-input" step="0.1" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="fat-input">體脂率 (%) (選填)</label>
+                                <input type="number" id="fat-input" step="0.1">
+                            </div>
+                            <button type="submit" class="btn-primary">儲存體重</button>
+                        </form>
+                    </div>
+
+                    <div id="diet-form-box" class="action-box">
+                        <h3>記錄飲食</h3>
+                        <form id="diet-form">
+                            <div class="input-group">
+                                <label for="food-name">食物名稱</label>
+                                <input type="text" id="food-name" required placeholder="例如：雞肉沙拉">
+                            </div>
+                            <div class="grid-2">
+                                <div class="input-group">
+                                    <label for="food-cal">熱量 (kcal)</label>
+                                    <input type="number" id="food-cal" required>
+                                </div>
+                                <div class="input-group">
+                                    <label for="meal-type">餐別</label>
+                                    <select id="meal-type">
+                                        <option value="breakfast">早餐</option>
+                                        <option value="lunch">午餐</option>
+                                        <option value="dinner">晚餐</option>
+                                        <option value="snack">點心</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-primary">儲存飲食</button>
+                        </form>
+                    </div>
+
+                    <div class="record-list-container">
+                        <div class="tab-header">
+                            <h4 id="list-title">最近體重紀錄</h4>
+                        </div>
+                        <ul id="record-list">
+                            <!-- 紀錄將動態插入 -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </section>
+
+    <div id="toast" class="toast">訊息提示</div>
+
+    <script src="js/app.js"></script>
+</body>
+
+</html>
